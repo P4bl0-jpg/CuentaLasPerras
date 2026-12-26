@@ -19,7 +19,7 @@ Dashboard de gastos personales **100% local y *privacy-first***. Sube el CSV de 
 
 1. Clona el repositorio:
    ```bash
-   git clone https://github.com/TU_USUARIO/CuentaLasPerras.git
+   git clone https://github.com/P4bl0-jpg/CuentaLasPerras.git
    cd CuentaLasPerras
    ```
 
