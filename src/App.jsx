@@ -14,6 +14,7 @@ import Charts from './components/Charts';
 import TransactionList from './components/TransactionList';
 import MonthlyBills from './components/MonthlyBills';
 import ShoppingList from './components/ShoppingList';
+import BudgetLimits from './components/BudgetLimits';
 import { parseCsvFile } from './utils/parseCsv';
 import { exportBackup, importBackup } from './utils/backup';
 
@@ -164,6 +165,7 @@ export default function App() {
             <>
               <SummaryCards transactions={transactions} />
               <Charts transactions={transactions} />
+              <BudgetLimits transactions={transactions} />
               <TransactionList
                 transactions={transactions}
                 onCategoryChange={handleCategoryChange}
