@@ -1,50 +1,87 @@
 import Papa from 'papaparse';
 import { categorizeTransaction } from './categorize';
 
-function parseAmount(raw) {
-  if (typeof raw === 'number') return raw;
-  if (!raw) return 0;
-  let cleaned = String(raw).replace(/[€$\s]/g, '');
-  // Si tiene coma y punto, asumimos formato europeo (1.234,56)
-  if (cleaned.includes(',') && cleaned.includes('.')) {
-    cleaned = cleaned.replace(/\./g, '').replace(',', '.');
-  } else if (cleaned.includes(',')) {
-    cleaned = cleaned.replace(',', '.');
+const MAPPING_KEY = 'cuentalasperras_csv_mapping';
+
+export function getSavedMapping() {
+  try {
+    const saved = localStorage.getItem(MAPPING_KEY);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
   }
-  const num = parseFloat(cleaned);
+}
+
+export function saveMapping(mapping) {
+  localStorage.setItem(MAPPING_KEY, JSON.stringify(mapping));
+}
+
+function parseAmount(raw) {
+  if (raw === undefined || raw === null || raw === '') return 0;
+  let str = String(raw).trim().replace(/[€$£\s]/g, '');
+  // Formato europeo: 1.234,56 -> 1234.56
+  if (str.includes(',') && str.includes('.')) {
+    if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+      str = str.replace(/\./g, '').replace(',', '.');
+    } else {
+      str = str.replace(/,/g, '');
+    }
+  } else if (str.includes(',')) {
+    str = str.replace(',', '.');
+  }
+  const num = parseFloat(str);
   return isNaN(num) ? 0 : num;
 }
 
-export function parseCsvFile(fileOrText, isUrl = false) {
+export function guessColumns(headers = []) {
+  const find = (keywords) =>
+    headers.find((h) => keywords.some((k) => h.toLowerCase().includes(k))) || '';
+
+  return {
+    date: find(['fecha', 'date', 'f. valor', 'f. operación']),
+    concept: find(['concepto', 'descripción', 'descripcion', 'description', 'detalle', 'movimiento']),
+    amount: find(['importe', 'cantidad', 'amount', 'monto', 'euros', 'valor'])
+  };
+}
+
+export function readRawCsv(input, isUrl = false) {
   return new Promise((resolve, reject) => {
-    Papa.parse(fileOrText, {
+    Papa.parse(input, {
+      download: isUrl,
       header: true,
       skipEmptyLines: true,
-      download: isUrl,
       complete: (results) => {
-        const rows = results.data.map((row, index) => {
-          const keys = Object.keys(row);
-          const dateKey = keys.find((k) => /fecha|date/i.test(k)) || keys[0];
-          const conceptKey = keys.find((k) => /concepto|descrip|detalle|merchant/i.test(k)) || keys[1];
-          const amountKey = keys.find((k) => /importe|cantidad|monto|amount/i.test(k)) || keys[2];
-
-          const date = (row[dateKey] || '').trim();
-          const concept = (row[conceptKey] || 'Sin concepto').trim();
-          const amount = parseAmount(row[amountKey]);
-          const category = categorizeTransaction(concept, amount);
-
-          return {
-            id: `${date}-${index}`,
-            date,
-            concept,
-            amount,
-            category
-          };
-        });
-
-        resolve(rows.filter((r) => r.date || r.concept));
+        const headers = results.meta?.fields || [];
+        resolve({ headers, rows: results.data || [] });
       },
       error: (err) => reject(err)
     });
   });
+}
+
+export function applyMappingToRows(rows, mapping) {
+  return rows
+    .map((row, idx) => {
+      const date = String(row[mapping.date] ?? '').trim();
+      const concept = String(row[mapping.concept] ?? '').trim();
+      const amount = parseAmount(row[mapping.amount]);
+
+      if (!concept && amount === 0) return null;
+
+      return {
+        id: `${Date.now()}-${idx}`,
+        date: date || '—',
+        concept: concept || 'Sin concepto',
+        amount,
+        category: categorizeTransaction(concept, amount)
+      };
+    })
+    .filter(Boolean);
+}
+
+// Compatibilidad directa para el botón de datos de prueba
+export async function parseCsvFile(input, isUrl = false) {
+  const { headers, rows } = await readRawCsv(input, isUrl);
+  const guessed = guessColumns(headers);
+  return applyMappingToRows(rows, guessed);
 }

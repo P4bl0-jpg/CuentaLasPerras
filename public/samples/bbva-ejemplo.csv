@@ -1,0 +1,6 @@
+Fecha;F.Valor;Concepto;Movimiento;Importe;Divisa;Disponible;Observaciones
+02/12/2026;02/12/2026;NOMINA EMPRESA EJEMPLO SL;Abono;1850,00;EUR;2430,50;Nómina mes
+04/12/2026;04/12/2026;MERCADONA;Pago con tarjeta;-68,45;EUR;2362,05;Compra semanal
+05/12/2026;05/12/2026;RECIBO IBERDROLA CLIENTES;Recibo domiciliado;-74,20;EUR;2287,85;Luz diciembre
+09/12/2026;09/12/2026;NETFLIX.COM;Pago con tarjeta;-12,99;EUR;2274,86;Suscripción
+12/12/2026;12/12/2026;RESTAURANTE LA PLAZA;Pago con tarjeta;-38,50;EUR;2236,36;Cena viernes

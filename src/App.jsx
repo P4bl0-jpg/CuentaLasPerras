@@ -8,6 +8,15 @@ import {
   Download,
   Upload
 } from 'lucide-react';
+import CsvColumnMapper from './components/CsvColumnMapper';
+import {
+  parseCsvFile,
+  readRawCsv,
+  guessColumns,
+  getSavedMapping,
+  saveMapping,
+  applyMappingToRows
+} from './utils/parseCsv';
 import FileUploader from './components/FileUploader';
 import SummaryCards from './components/SummaryCards';
 import Charts from './components/Charts';
@@ -15,27 +24,41 @@ import TransactionList from './components/TransactionList';
 import MonthlyBills from './components/MonthlyBills';
 import ShoppingList from './components/ShoppingList';
 import BudgetLimits from './components/BudgetLimits';
-import { parseCsvFile } from './utils/parseCsv';
 import { exportBackup, importBackup } from './utils/backup';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [transactions, setTransactions] = useState([]);
+  const [pendingCsv, setPendingCsv] = useState(null);
   const [loading, setLoading] = useState(false);
   const backupInputRef = useRef(null);
 
   const handleFileUpload = async (file) => {
-    setLoading(true);
-    try {
-      const data = await parseCsvFile(file, false);
-      setTransactions(data);
-    } catch (err) {
-      console.error('Error al leer el CSV:', err);
-      alert('No se pudo leer el archivo CSV.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  try {
+    const { headers, rows } = await readRawCsv(file, false);
+    const saved = getSavedMapping();
+    const guessed = guessColumns(headers);
+    const initialMapping =
+      saved && headers.includes(saved.date) && headers.includes(saved.concept) && headers.includes(saved.amount)
+        ? saved
+        : guessed;
+
+    setPendingCsv({ headers, rows, initialMapping });
+  } catch (err) {
+    console.error('Error al leer el CSV:', err);
+    alert('No se pudo leer el archivo CSV.');
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleConfirmMapping = (mapping) => {
+  saveMapping(mapping);
+  const data = applyMappingToRows(pendingCsv.rows, mapping);
+  setTransactions(data);
+  setPendingCsv(null);
+};
 
   const handleLoadSample = async () => {
     setLoading(true);
@@ -155,7 +178,15 @@ export default function App() {
         </nav>
 
         {activeTab === 'dashboard' &&
-          (transactions.length === 0 ? (
+          (pendingCsv ? (
+            <CsvColumnMapper
+              headers={pendingCsv.headers}
+              rows={pendingCsv.rows}
+              initialMapping={pendingCsv.initialMapping}
+              onConfirm={handleConfirmMapping}
+              onCancel={() => setPendingCsv(null)}
+            />
+          ) : transactions.length === 0 ? (
             <FileUploader
               onFileUpload={handleFileUpload}
               onLoadSample={handleLoadSample}
