@@ -29,9 +29,24 @@ Suite de finanzas personales **100% local y *privacy-first***. Sube el CSV de tu
    ```bash
    git clone [https://github.com/P4bl0-jpg/CuentaLasPerras.git](https://github.com/P4bl0-jpg/CuentaLasPerras.git)
    cd CuentaLasPerras
-Instala las dependencias:Bashnpm install
-Arranca el servidor de desarrollo:Bashnpm run dev
-Abre el enlace que aparece en la terminal (normalmente http://localhost:5173/).📁 Estructura del proyectoCuentaLasPerras/
+   ```
+
+2. Instala las dependencias:
+   ```bash
+   npm install
+   ```
+
+3. Arranca el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
+
+4. Abre el enlace que aparece en la terminal (normalmente `http://localhost:5173/`).
+
+## 📁 Estructura del proyecto
+
+```text
+CuentaLasPerras/
 ├── public/
 │   ├── sample-expenses.csv        # Datos de ejemplo para probar en 1 clic
 │   └── samples/                   # Plantillas CSV de BBVA, CaixaBank, Revolut y Santander
@@ -58,4 +73,17 @@ Abre el enlace que aparece en la terminal (normalmente http://localhost:5173/).�
 ├── index.html
 ├── package.json
 └── vite.config.js
-🛠️ Estado de mejoras[x] Mapeo manual de columnas para adaptarse a cualquier formato bancario.[x] Copia de seguridad local (Exportar / Importar JSON).[x] Límites de presupuesto mensual, Hucha, Gastos Fijos y Lista de la Compra inteligente.[x] Temas predefinidos y personalización total de colores.[ ] Guardado de reglas personalizadas de categorización en localStorage.[ ] Gráfico de evolución mensual (ingresos vs gastos).📄 LicenciaDistribuido bajo la licencia MIT.
+```
+
+## 🛠️ Estado de mejoras
+
+- [x] Mapeo manual de columnas para adaptarse a cualquier formato bancario.
+- [x] Copia de seguridad local (Exportar / Importar JSON).
+- [x] Límites de presupuesto mensual, Hucha, Gastos Fijos y Lista de la Compra inteligente.
+- [x] Temas predefinidos y personalización total de colores.
+- [ ] Guardado de reglas personalizadas de categorización en `localStorage`.
+- [ ] Gráfico de evolución mensual (ingresos vs gastos).
+
+## 📄 Licencia
+
+Distribuido bajo la licencia MIT.
