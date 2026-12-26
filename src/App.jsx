@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { ShieldCheck, Trash2 } from 'lucide-react';
+import { ShieldCheck, Trash2, PieChart, CalendarCheck, ShoppingCart } from 'lucide-react';
 import FileUploader from './components/FileUploader';
 import SummaryCards from './components/SummaryCards';
 import Charts from './components/Charts';
 import TransactionList from './components/TransactionList';
+import MonthlyBills from './components/MonthlyBills';
+import ShoppingList from './components/ShoppingList';
 import { parseCsvFile } from './utils/parseCsv';
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -26,11 +29,11 @@ export default function App() {
   const handleLoadSample = async () => {
     setLoading(true);
     try {
-      const data = await parseCsvFile('/sample-expenses.csv', true);
+      const data = await parseCsvFile(`${import.meta.env.BASE_URL}sample-expenses.csv`, true);
       setTransactions(data);
     } catch (err) {
       console.error('Error al cargar datos de ejemplo:', err);
-      alert('No se encontró /sample-expenses.csv en la carpeta public.');
+      alert('No se encontró sample-expenses.csv en la carpeta public.');
     } finally {
       setLoading(false);
     }
@@ -56,7 +59,7 @@ export default function App() {
             </p>
           </div>
 
-          {transactions.length > 0 && (
+          {activeTab === 'dashboard' && transactions.length > 0 && (
             <button
               onClick={() => setTransactions([])}
               className="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-4 py-2 rounded-xl flex items-center gap-2 transition"
@@ -67,22 +70,62 @@ export default function App() {
           )}
         </header>
 
-        {transactions.length === 0 ? (
-          <FileUploader
-            onFileUpload={handleFileUpload}
-            onLoadSample={handleLoadSample}
-            loading={loading}
-          />
-        ) : (
-          <>
-            <SummaryCards transactions={transactions} />
-            <Charts transactions={transactions} />
-            <TransactionList
-              transactions={transactions}
-              onCategoryChange={handleCategoryChange}
+        <nav className="flex flex-wrap gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 w-fit">
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition ${
+              activeTab === 'dashboard'
+                ? 'bg-emerald-600 text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <PieChart className="w-4 h-4" />
+            Dashboard CSV
+          </button>
+          <button
+            onClick={() => setActiveTab('bills')}
+            className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition ${
+              activeTab === 'bills'
+                ? 'bg-emerald-600 text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <CalendarCheck className="w-4 h-4" />
+            Gastos Fijos
+          </button>
+          <button
+            onClick={() => setActiveTab('shopping')}
+            className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition ${
+              activeTab === 'shopping'
+                ? 'bg-emerald-600 text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ShoppingCart className="w-4 h-4" />
+            Lista Compra
+          </button>
+        </nav>
+
+        {activeTab === 'dashboard' &&
+          (transactions.length === 0 ? (
+            <FileUploader
+              onFileUpload={handleFileUpload}
+              onLoadSample={handleLoadSample}
+              loading={loading}
             />
-          </>
-        )}
+          ) : (
+            <>
+              <SummaryCards transactions={transactions} />
+              <Charts transactions={transactions} />
+              <TransactionList
+                transactions={transactions}
+                onCategoryChange={handleCategoryChange}
+              />
+            </>
+          ))}
+
+        {activeTab === 'bills' && <MonthlyBills />}
+        {activeTab === 'shopping' && <ShoppingList />}
       </div>
     </div>
   );
