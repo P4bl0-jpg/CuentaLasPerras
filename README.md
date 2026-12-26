@@ -1,6 +1,6 @@
 # CuentaLasPerras 💸
 
-Dashboard de gastos personales **100% local y *privacy-first***. Sube el CSV de tu banco y analiza tus ingresos, gastos y categorías al instante sin que tus datos salgan nunca de tu navegador.
+Suite de finanzas personales **100% local y *privacy-first***. Sube el CSV de tu banco, gestiona tus gastos fijos, controla tus metas de ahorro y organiza tu lista de la compra inteligente sin que tus datos salgan nunca de tu navegador.
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -9,60 +9,53 @@ Dashboard de gastos personales **100% local y *privacy-first***. Sube el CSV de 
 
 ## ✨ Características
 
-- **Privacidad total:** Todo el procesamiento se realiza en el navegador con PapaParse. No hay backend, base de datos ni rastreo.
+- **Privacidad total:** Todo el procesamiento se realiza en el navegador con PapaParse y persistencia en `localStorage`. No hay backend, base de datos ni rastreo.
+- **Dashboard CSV con mapeo de columnas:** Compatible con cualquier formato bancario (incluye plantillas de ejemplo de BBVA, CaixaBank, Revolut y Santander en `public/samples`).
 - **Categorización automática:** Detecta conceptos comunes (supermercados, suscripciones, suministros, ocio, etc.) y permite editar cualquier categoría manualmente al vuelo.
-- **Visualización clara:** Tarjetas de resumen (ingresos, gastos y balance neto) y gráficos interactivos con Recharts (donut y barras por categoría).
+- **Visualización clara y presupuestos:** Tarjetas de resumen (ingresos, gastos y balance neto), gráficos interactivos con Recharts (donut y barras por categoría) y límites de presupuesto mensual con barras de progreso.
 - **Filtro y búsqueda:** Encuentra movimientos por concepto o filtra por categoría desde la tabla interactiva.
-- **Datos de prueba incluidos:** Botón de un clic para probar el dashboard sin necesidad de subir un extracto bancario real.
+- **Hucha (Metas de ahorro):** Crea objetivos personalizados, añade o retira dinero y controla el progreso porcentual y cuánto te falta.
+- **Gastos Fijos Mensuales:** Controla tus recibos y suscripciones recurrentes organizados por categorías.
+- **Lista de la Compra Inteligente:**
+  - Soporte por **unidad** o por **peso** (cálculo automático de `€/kg` para carnes, pescados o embutidos).
+  - **Comparativa de precios** respecto a la última compra (indicadores de subida o bajada).
+  - **Fotos en local** comprimidas automáticamente con Canvas para no saturar el navegador.
+  - **Finalizar compra e historial de tickets** con registro mensual acumulado.
+- **Personalización total y Ajustes:** Menú desplegable en la cabecera con **Exportar/Importar backup en JSON** y un editor de **temas y colores libres** (presets *Esmeralda*, *Océano*, *Cyberpunk*, *Atardecer*, *Modo Claro* o selectores independientes).
 
 ## 🚀 Instalación y uso en local
 
 1. Clona el repositorio:
    ```bash
-   git clone https://github.com/P4bl0-jpg/CuentaLasPerras.git
+   git clone [https://github.com/P4bl0-jpg/CuentaLasPerras.git](https://github.com/P4bl0-jpg/CuentaLasPerras.git)
    cd CuentaLasPerras
-   ```
-
-2. Instala las dependencias:
-   ```bash
-   npm install
-   ```
-
-3. Arranca el servidor de desarrollo:
-   ```bash
-   npm run dev
-   ```
-
-4. Abre el enlace que aparece en la terminal (normalmente `http://localhost:5173/`).
-
-## 📁 Estructura del proyecto
-
-```text
-CuentaLasPerras/
+Instala las dependencias:Bashnpm install
+Arranca el servidor de desarrollo:Bashnpm run dev
+Abre el enlace que aparece en la terminal (normalmente http://localhost:5173/).📁 Estructura del proyectoCuentaLasPerras/
 ├── public/
-│   └── sample-expenses.csv    # Datos de ejemplo para probar en 1 clic
+│   ├── sample-expenses.csv        # Datos de ejemplo para probar en 1 clic
+│   └── samples/                   # Plantillas CSV de BBVA, CaixaBank, Revolut y Santander
 ├── src/
 │   ├── components/
-│   │   ├── Charts.jsx         # Gráficos de categorías (donut y barras)
-│   │   ├── FileUploader.jsx   # Subida de CSV y botón de datos de prueba
-│   │   ├── SummaryCards.jsx   # Tarjetas de ingresos, gastos y balance
-│   │   └── TransactionList.jsx# Tabla filtrable con edición de categorías
+│   │   ├── BudgetLimits.jsx       # Límites de presupuesto mensual por categoría
+│   │   ├── Charts.jsx             # Gráficos de categorías (donut y barras)
+│   │   ├── CsvColumnMapper.jsx    # Mapeo manual/automático de columnas CSV
+│   │   ├── FileUploader.jsx       # Subida de CSV y botón de datos de prueba
+│   │   ├── MonthlyBills.jsx       # Gestor de gastos fijos mensuales
+│   │   ├── SavingsGoals.jsx       # Hucha y metas de ahorro
+│   │   ├── ShoppingList.jsx       # Lista de la compra con fotos, €/kg y tickets
+│   │   ├── SummaryCards.jsx       # Tarjetas de ingresos, gastos y balance
+│   │   ├── ThemeCustomizer.jsx    # Selector de presets y colores libres
+│   │   └── TransactionList.jsx    # Tabla filtrable con edición de categorías
 │   ├── utils/
-│   │   ├── categorize.js      # Motor de reglas de categorización
-│   │   └── parseCsv.js        # Limpieza y lectura de CSV con PapaParse
+│   │   ├── backup.js              # Exportación e importación de backup en JSON
+│   │   ├── categorize.js          # Motor de reglas de categorización
+│   │   ├── parseCsv.js            # Limpieza y lectura de CSV con PapaParse
+│   │   └── theme.js               # Presets y persistencia del tema visual
 │   ├── App.jsx
+│   ├── index.css
 │   └── main.jsx
 ├── index.html
 ├── package.json
 └── vite.config.js
-```
-
-## 🛠️ Próximas mejoras
-
-- [ ] Mapeo manual de columnas para adaptarse a cualquier formato bancario.
-- [ ] Guardado de reglas personalizadas en `localStorage`.
-- [ ] Gráfico de evolución mensual (ingresos vs gastos).
-
-## 📄 Licencia
-
-Distribuido bajo la licencia MIT.
+🛠️ Estado de mejoras[x] Mapeo manual de columnas para adaptarse a cualquier formato bancario.[x] Copia de seguridad local (Exportar / Importar JSON).[x] Límites de presupuesto mensual, Hucha, Gastos Fijos y Lista de la Compra inteligente.[x] Temas predefinidos y personalización total de colores.[ ] Guardado de reglas personalizadas de categorización en localStorage.[ ] Gráfico de evolución mensual (ingresos vs gastos).📄 LicenciaDistribuido bajo la licencia MIT.

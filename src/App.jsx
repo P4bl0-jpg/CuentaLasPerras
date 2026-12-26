@@ -1,4 +1,6 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import ThemeCustomizer from './components/ThemeCustomizer';
+import { THEME_KEY, loadTheme, applyTheme } from './utils/theme';
 import {
   ShieldCheck,
   Trash2,
@@ -7,7 +9,9 @@ import {
   ShoppingCart,
   Download,
   Upload,
-  PiggyBank
+  PiggyBank,
+  Palette,
+  Settings
 } from 'lucide-react';
 import CsvColumnMapper from './components/CsvColumnMapper';
 import {
@@ -34,33 +38,41 @@ export default function App() {
   const [pendingCsv, setPendingCsv] = useState(null);
   const [loading, setLoading] = useState(false);
   const backupInputRef = useRef(null);
+  const [theme, setTheme] = useState(loadTheme);
+  const [showTheme, setShowTheme] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  useEffect(() => {
+    applyTheme(theme);
+    localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+  }, [theme]);
 
   const handleFileUpload = async (file) => {
-  setLoading(true);
-  try {
-    const { headers, rows } = await readRawCsv(file, false);
-    const saved = getSavedMapping();
-    const guessed = guessColumns(headers);
-    const initialMapping =
-      saved && headers.includes(saved.date) && headers.includes(saved.concept) && headers.includes(saved.amount)
-        ? saved
-        : guessed;
+    setLoading(true);
+    try {
+      const { headers, rows } = await readRawCsv(file, false);
+      const saved = getSavedMapping();
+      const guessed = guessColumns(headers);
+      const initialMapping =
+        saved && headers.includes(saved.date) && headers.includes(saved.concept) && headers.includes(saved.amount)
+          ? saved
+          : guessed;
 
-    setPendingCsv({ headers, rows, initialMapping });
-  } catch (err) {
-    console.error('Error al leer el CSV:', err);
-    alert('No se pudo leer el archivo CSV.');
-  } finally {
-    setLoading(false);
-  }
-};
+      setPendingCsv({ headers, rows, initialMapping });
+    } catch (err) {
+      console.error('Error al leer el CSV:', err);
+      alert('No se pudo leer el archivo CSV.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-const handleConfirmMapping = (mapping) => {
-  saveMapping(mapping);
-  const data = applyMappingToRows(pendingCsv.rows, mapping);
-  setTransactions(data);
-  setPendingCsv(null);
-};
+  const handleConfirmMapping = (mapping) => {
+    saveMapping(mapping);
+    const data = applyMappingToRows(pendingCsv.rows, mapping);
+    setTransactions(data);
+    setPendingCsv(null);
+  };
 
   const handleLoadSample = async () => {
     setLoading(true);
@@ -109,28 +121,7 @@ const handleConfirmMapping = (mapping) => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={exportBackup}
-              className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition"
-              title="Descargar copia de seguridad en JSON"
-            >
-              <Download className="w-4 h-4 text-emerald-400" />
-              <span>Exportar backup</span>
-            </button>
-
-            <label className="cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition">
-              <Upload className="w-4 h-4 text-sky-400" />
-              <span>Importar</span>
-              <input
-                ref={backupInputRef}
-                type="file"
-                accept=".json"
-                onChange={handleImportBackup}
-                className="hidden"
-              />
-            </label>
-
+          <div className="flex items-center gap-2">
             {activeTab === 'dashboard' && transactions.length > 0 && (
               <button
                 onClick={() => setTransactions([])}
@@ -140,6 +131,70 @@ const handleConfirmMapping = (mapping) => {
                 <span>Limpiar CSV</span>
               </button>
             )}
+
+            {/* Menú desplegable de ajustes (ruedita) */}
+            <div className="relative">
+              <button
+                onClick={() => setShowSettings((v) => !v)}
+                className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 p-2.5 rounded-xl flex items-center justify-center transition"
+                title="Ajustes"
+              >
+                <Settings
+                  className={`w-5 h-5 transition-transform duration-300 ${
+                    showSettings ? 'rotate-90 text-emerald-400' : 'text-slate-300'
+                  }`}
+                />
+              </button>
+
+              {showSettings && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowSettings(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-700 rounded-2xl shadow-xl p-2 z-50 space-y-1">
+                    <button
+                      onClick={() => {
+                        setShowSettings(false);
+                        setShowTheme(true);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition"
+                    >
+                      <Palette className="w-4 h-4 text-emerald-400" />
+                      Personalizar colores
+                    </button>
+
+                    <div className="border-t border-slate-800 my-1" />
+
+                    <button
+                      onClick={() => {
+                        setShowSettings(false);
+                        exportBackup();
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition"
+                    >
+                      <Download className="w-4 h-4 text-emerald-400" />
+                      Exportar backup
+                    </button>
+
+                    <label className="w-full text-left px-3 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition cursor-pointer">
+                      <Upload className="w-4 h-4 text-sky-400" />
+                      Importar backup
+                      <input
+                        ref={backupInputRef}
+                        type="file"
+                        accept=".json"
+                        onChange={(e) => {
+                          setShowSettings(false);
+                          handleImportBackup(e);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
 
@@ -221,6 +276,14 @@ const handleConfirmMapping = (mapping) => {
         {activeTab === 'shopping' && <ShoppingList />}
         {activeTab === 'savings' && <SavingsGoals />}
       </div>
+
+      {showTheme && (
+        <ThemeCustomizer
+          theme={theme}
+          onChange={setTheme}
+          onClose={() => setShowTheme(false)}
+        />
+      )}
     </div>
   );
 }

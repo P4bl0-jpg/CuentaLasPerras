@@ -8,12 +8,15 @@ import {
   TrendingDown,
   Camera,
   X,
-  Scale
+  Scale,
+  Receipt,
+  CheckCheck
 } from 'lucide-react';
 
 const LIST_KEY = 'cuentalasperras_shopping_list';
 const PRICES_KEY = 'cuentalasperras_price_history';
 const IMAGES_KEY = 'cuentalasperras_image_history';
+const TICKETS_KEY = 'cuentalasperras_shopping_tickets';
 
 function compressImage(file, maxSize = 320, quality = 0.72) {
   return new Promise((resolve, reject) => {
@@ -52,7 +55,6 @@ export default function ShoppingList() {
     return saved ? JSON.parse(saved) : [];
   });
 
-  // Histórico: guarda { unitPrice, mode: 'unit' | 'weight' } o número (compatibilidad)
   const [history, setHistory] = useState(() => {
     const saved = localStorage.getItem(PRICES_KEY);
     return saved
@@ -69,11 +71,16 @@ export default function ShoppingList() {
     return saved ? JSON.parse(saved) : {};
   });
 
+  const [tickets, setTickets] = useState(() => {
+    const saved = localStorage.getItem(TICKETS_KEY);
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
-  const [mode, setMode] = useState('unit'); // 'unit' | 'weight'
+  const [mode, setMode] = useState('unit');
   const [weight, setWeight] = useState('');
-  const [weightUnit, setWeightUnit] = useState('g'); // 'g' | 'kg'
+  const [weightUnit, setWeightUnit] = useState('g');
   const [image, setImage] = useState(null);
   const [previewModal, setPreviewModal] = useState(null);
   const fileInputRef = useRef(null);
@@ -89,6 +96,10 @@ export default function ShoppingList() {
   useEffect(() => {
     localStorage.setItem(IMAGES_KEY, JSON.stringify(imageHistory));
   }, [imageHistory]);
+
+  useEffect(() => {
+    localStorage.setItem(TICKETS_KEY, JSON.stringify(tickets));
+  }, [tickets]);
 
   const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
@@ -192,7 +203,42 @@ export default function ShoppingList() {
     setItems((prev) => prev.filter((i) => i.id !== id));
   };
 
+  const checkedItems = items.filter((i) => i.checked);
+  const toCheckout = checkedItems.length > 0 ? checkedItems : items;
   const totalEstimated = items.reduce((acc, i) => acc + i.price, 0);
+  const checkoutTotal = toCheckout.reduce((acc, i) => acc + i.price, 0);
+
+  const handleFinishShopping = () => {
+    if (toCheckout.length === 0) return;
+
+    const newTicket = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      itemCount: toCheckout.length,
+      total: checkoutTotal,
+      items: toCheckout.map((i) => i.name)
+    };
+
+    setTickets((prev) => [newTicket, ...prev]);
+
+    if (checkedItems.length > 0) {
+      setItems((prev) => prev.filter((i) => !i.checked));
+    } else {
+      setItems([]);
+    }
+  };
+
+  const removeTicket = (id) => {
+    setTickets((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const now = new Date();
+  const currentMonthTotal = tickets
+    .filter((t) => {
+      const d = new Date(t.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    })
+    .reduce((acc, t) => acc + t.total, 0);
 
   return (
     <div className="space-y-6">
@@ -312,11 +358,25 @@ export default function ShoppingList() {
       </form>
 
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold">Lista de la compra ({items.length})</h3>
-          <span className="text-sm font-semibold text-emerald-400">
-            Total estimado: {totalEstimated.toFixed(2)} €
-          </span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 className="font-semibold">Lista de la compra ({items.length})</h3>
+            <span className="text-sm font-semibold text-emerald-400">
+              Total estimado: {totalEstimated.toFixed(2)} €
+            </span>
+          </div>
+
+          {items.length > 0 && (
+            <button
+              onClick={handleFinishShopping}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center justify-center gap-2 transition"
+            >
+              <CheckCheck className="w-4 h-4" />
+              {checkedItems.length > 0
+                ? `Finalizar marcados (${checkedItems.length} · ${checkoutTotal.toFixed(2)} €)`
+                : `Finalizar compra (${checkoutTotal.toFixed(2)} €)`}
+            </button>
+          )}
         </div>
 
         {items.length === 0 ? (
@@ -411,6 +471,60 @@ export default function ShoppingList() {
                 </div>
               );
             })}
+          </div>
+        )}
+      </div>
+
+      {/* Historial de tickets */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 className="font-semibold flex items-center gap-2">
+            <Receipt className="w-5 h-5 text-emerald-400" />
+            Historial de tickets ({tickets.length})
+          </h3>
+          <span className="text-sm text-slate-400">
+            Este mes:{' '}
+            <strong className="text-emerald-400">{currentMonthTotal.toFixed(2)} €</strong>
+          </span>
+        </div>
+
+        {tickets.length === 0 ? (
+          <p className="text-sm text-slate-400 py-4 text-center">
+            Aún no has guardado ningún ticket. Marca productos y pulsa «Finalizar compra» para registrarlo aquí.
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-800/70">
+            {tickets.map((t) => (
+              <div key={t.id} className="py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-200">
+                    {new Date(t.date).toLocaleDateString('es-ES', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </p>
+                  <p className="text-xs text-slate-400 truncate">
+                    {t.itemCount} {t.itemCount === 1 ? 'producto' : 'productos'}:{' '}
+                    {t.items.join(', ')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4 shrink-0">
+                  <span className="font-semibold text-emerald-400">
+                    {t.total.toFixed(2)} €
+                  </span>
+                  <button
+                    onClick={() => removeTicket(t.id)}
+                    className="text-slate-500 hover:text-rose-400 transition"
+                    title="Eliminar ticket"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
