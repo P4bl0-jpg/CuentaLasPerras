@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import ThemeCustomizer from './components/ThemeCustomizer';
 import { THEME_KEY, loadTheme, applyTheme } from './utils/theme';
+import { saveCustomRule, applyCustomRules } from './utils/categorize';
 import {
   ShieldCheck,
   Trash2,
@@ -14,6 +15,7 @@ import {
   Settings
 } from 'lucide-react';
 import CsvColumnMapper from './components/CsvColumnMapper';
+import MonthlyEvolutionChart from './components/MonthlyEvolutionChart';
 import {
   parseCsvFile,
   readRawCsv,
@@ -70,6 +72,7 @@ export default function App() {
   const handleConfirmMapping = (mapping) => {
     saveMapping(mapping);
     const data = applyMappingToRows(pendingCsv.rows, mapping);
+    setTransactions(applyCustomRules(data));
     setTransactions(data);
     setPendingCsv(null);
   };
@@ -86,13 +89,17 @@ export default function App() {
       setLoading(false);
     }
   };
-
   const handleCategoryChange = (id, newCategory) => {
     setTransactions((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, category: newCategory } : t))
+      prev.map((t) => {
+        if (t.id === id) {
+          saveCustomRule(t.concept, newCategory);
+          return { ...t, category: newCategory };
+        }
+        return t;
+      })
     );
   };
-
   const handleImportBackup = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -264,6 +271,7 @@ export default function App() {
             <>
               <SummaryCards transactions={transactions} />
               <Charts transactions={transactions} />
+              <MonthlyEvolutionChart transactions={transactions} />
               <BudgetLimits transactions={transactions} />
               <TransactionList
                 transactions={transactions}

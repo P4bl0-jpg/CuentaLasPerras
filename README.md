@@ -79,10 +79,15 @@ CuentaLasPerras/
 
 - [x] Mapeo manual de columnas para adaptarse a cualquier formato bancario.
 - [x] Copia de seguridad local (Exportar / Importar JSON).
-- [x] Límites de presupuesto mensual, Hucha, Gastos Fijos y Lista de la Compra inteligente.
-- [x] Temas predefinidos y personalización total de colores.
-- [ ] Guardado de reglas personalizadas de categorización en `localStorage`.
-- [ ] Gráfico de evolución mensual (ingresos vs gastos).
+- [x] Límites de presupuesto mensual con selector de mes, Hucha, Gastos Fijos y Lista de la Compra inteligente.
+- [x] Temas predefinidos y personalización total de colores desde la rueda de ajustes.
+- [x] Guardado de reglas personalizadas de categorización en `localStorage`.
+- [x] Gráfico de evolución mensual (ingresos vs gastos).
+- [ ] Exportar informes mensuales en PDF o CSV filtrado.
+- [ ] Modo multi-moneda (€, $, £) con selector en Ajustes.
+- [ ] Detección automática de suscripciones y cargos duplicados en el CSV.
+- [ ] Instalación como PWA (app offline en móvil y escritorio).
+- [ ] Gestor de reglas personalizadas (ver, editar y borrar reglas guardadas).
 
 ## 📄 Licencia
 

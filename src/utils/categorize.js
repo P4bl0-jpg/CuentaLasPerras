@@ -37,3 +37,36 @@ export function categorizeTransaction(concept, amount) {
 
   return 'Otros';
 }
+export const RULES_KEY = 'cuentalasperras_custom_rules';
+
+export function getCustomRules() {
+  try {
+    const saved = localStorage.getItem(RULES_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveCustomRule(concept, category) {
+  if (!concept || !category) return;
+  const key = concept.toLowerCase().trim();
+  const rules = getCustomRules();
+  rules[key] = category;
+  localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+}
+
+export function applyCustomRules(transactions) {
+  const rules = getCustomRules();
+  if (Object.keys(rules).length === 0) return transactions;
+
+  return transactions.map((t) => {
+    const conceptLower = (t.concept || '').toLowerCase();
+    for (const [pattern, cat] of Object.entries(rules)) {
+      if (conceptLower.includes(pattern)) {
+        return { ...t, category: cat };
+      }
+    }
+    return t;
+  });
+}
