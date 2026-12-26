@@ -3,7 +3,8 @@ const BACKUP_KEYS = [
   'cuentalasperras_shopping_list',
   'cuentalasperras_price_history',
   'cuentalasperras_image_history',
-  'cuentalasperras_budgets'
+  'cuentalasperras_budgets',
+  'cuentalasperras_savings_goals'
 ];
 
 export function exportBackup() {

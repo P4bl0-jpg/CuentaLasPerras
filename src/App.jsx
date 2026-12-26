@@ -6,7 +6,8 @@ import {
   CalendarCheck,
   ShoppingCart,
   Download,
-  Upload
+  Upload,
+  PiggyBank
 } from 'lucide-react';
 import CsvColumnMapper from './components/CsvColumnMapper';
 import {
@@ -17,6 +18,7 @@ import {
   saveMapping,
   applyMappingToRows
 } from './utils/parseCsv';
+import SavingsGoals from './components/SavingsGoals';
 import FileUploader from './components/FileUploader';
 import SummaryCards from './components/SummaryCards';
 import Charts from './components/Charts';
@@ -154,6 +156,17 @@ const handleConfirmMapping = (mapping) => {
             Dashboard CSV
           </button>
           <button
+            onClick={() => setActiveTab('savings')}
+            className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition ${
+              activeTab === 'savings'
+                ? 'bg-emerald-600 text-white'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <PiggyBank className="w-4 h-4" />
+            Hucha
+          </button>
+          <button
             onClick={() => setActiveTab('bills')}
             className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition ${
               activeTab === 'bills'
@@ -206,6 +219,7 @@ const handleConfirmMapping = (mapping) => {
 
         {activeTab === 'bills' && <MonthlyBills />}
         {activeTab === 'shopping' && <ShoppingList />}
+        {activeTab === 'savings' && <SavingsGoals />}
       </div>
     </div>
   );
