@@ -1,5 +1,13 @@
-import { useState } from 'react';
-import { ShieldCheck, Trash2, PieChart, CalendarCheck, ShoppingCart } from 'lucide-react';
+import { useState, useRef } from 'react';
+import {
+  ShieldCheck,
+  Trash2,
+  PieChart,
+  CalendarCheck,
+  ShoppingCart,
+  Download,
+  Upload
+} from 'lucide-react';
 import FileUploader from './components/FileUploader';
 import SummaryCards from './components/SummaryCards';
 import Charts from './components/Charts';
@@ -7,11 +15,13 @@ import TransactionList from './components/TransactionList';
 import MonthlyBills from './components/MonthlyBills';
 import ShoppingList from './components/ShoppingList';
 import { parseCsvFile } from './utils/parseCsv';
+import { exportBackup, importBackup } from './utils/backup';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const backupInputRef = useRef(null);
 
   const handleFileUpload = async (file) => {
     setLoading(true);
@@ -45,6 +55,20 @@ export default function App() {
     );
   };
 
+  const handleImportBackup = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await importBackup(file);
+      alert('Copia restaurada con éxito. Se recargará la página para aplicar los cambios.');
+      window.location.reload();
+    } catch (err) {
+      alert(err.message || 'Error al importar la copia de seguridad.');
+    } finally {
+      if (backupInputRef.current) backupInputRef.current.value = '';
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -59,15 +83,38 @@ export default function App() {
             </p>
           </div>
 
-          {activeTab === 'dashboard' && transactions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={() => setTransactions([])}
-              className="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-4 py-2 rounded-xl flex items-center gap-2 transition"
+              onClick={exportBackup}
+              className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition"
+              title="Descargar copia de seguridad en JSON"
             >
-              <Trash2 className="w-4 h-4 text-rose-400" />
-              <span>Limpiar datos</span>
+              <Download className="w-4 h-4 text-emerald-400" />
+              <span>Exportar backup</span>
             </button>
-          )}
+
+            <label className="cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition">
+              <Upload className="w-4 h-4 text-sky-400" />
+              <span>Importar</span>
+              <input
+                ref={backupInputRef}
+                type="file"
+                accept=".json"
+                onChange={handleImportBackup}
+                className="hidden"
+              />
+            </label>
+
+            {activeTab === 'dashboard' && transactions.length > 0 && (
+              <button
+                onClick={() => setTransactions([])}
+                className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm px-3.5 py-2 rounded-xl flex items-center gap-2 transition"
+              >
+                <Trash2 className="w-4 h-4 text-rose-400" />
+                <span>Limpiar CSV</span>
+              </button>
+            )}
+          </div>
         </header>
 
         <nav className="flex flex-wrap gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 w-fit">
