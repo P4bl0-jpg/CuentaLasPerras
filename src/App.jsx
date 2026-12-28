@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import ThemeCustomizer from './components/ThemeCustomizer';
+import RulesManager from './components/RulesManager';
 import { THEME_KEY, loadTheme, applyTheme } from './utils/theme';
 import { saveCustomRule, applyCustomRules } from './utils/categorize';
 import RecurringAndDuplicates from './components/RecurringAndDuplicates';
@@ -13,7 +14,8 @@ import {
   Upload,
   PiggyBank,
   Palette,
-  Settings
+  Settings,
+  Tag
 } from 'lucide-react';
 import CsvColumnMapper from './components/CsvColumnMapper';
 import MonthlyEvolutionChart from './components/MonthlyEvolutionChart';
@@ -44,6 +46,7 @@ export default function App() {
   const [theme, setTheme] = useState(loadTheme);
   const [showTheme, setShowTheme] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   useEffect(() => {
     applyTheme(theme);
@@ -173,6 +176,17 @@ export default function App() {
                       Personalizar colores
                     </button>
 
+                    <button
+                      onClick={() => {
+                        setShowSettings(false);
+                        setShowRules(true);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 transition"
+                    >
+                      <Tag className="w-4 h-4 text-emerald-400" />
+                      Gestionar reglas
+                    </button>
+
                     <div className="border-t border-slate-800 my-1" />
 
                     <button
@@ -293,6 +307,15 @@ export default function App() {
           theme={theme}
           onChange={setTheme}
           onClose={() => setShowTheme(false)}
+        />
+      )}
+
+      {showRules && (
+        <RulesManager
+          onClose={() => setShowRules(false)}
+          onRulesUpdated={() =>
+            setTransactions((prev) => applyCustomRules([...prev]))
+          }
         />
       )}
     </div>
