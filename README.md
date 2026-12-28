@@ -83,11 +83,12 @@ CuentaLasPerras/
 - [x] Temas predefinidos y personalización total de colores desde la rueda de ajustes.
 - [x] Guardado de reglas personalizadas de categorización en `localStorage`.
 - [x] Gráfico de evolución mensual (ingresos vs gastos).
+- [x] Detección automática de suscripciones y cargos duplicados en el CSV.
+- [x] Gestor de reglas personalizadas (ver, editar y borrar reglas guardadas).
+- [x] Rediseño estético estilo **Liquid Glass** (cristal translúcido y brillos dinámicos).
 - [ ] Exportar informes mensuales en PDF o CSV filtrado.
 - [ ] Modo multi-moneda (€, $, £) con selector en Ajustes.
-- [ ] Detección automática de suscripciones y cargos duplicados en el CSV.
 - [ ] Instalación como PWA (app offline en móvil y escritorio).
-- [ ] Gestor de reglas personalizadas (ver, editar y borrar reglas guardadas).
 
 ## 📄 Licencia
 
