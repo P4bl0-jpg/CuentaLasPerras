@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import ThemeCustomizer from './components/ThemeCustomizer';
 import { THEME_KEY, loadTheme, applyTheme } from './utils/theme';
 import { saveCustomRule, applyCustomRules } from './utils/categorize';
+import RecurringAndDuplicates from './components/RecurringAndDuplicates';
 import {
   ShieldCheck,
   Trash2,
@@ -73,7 +74,6 @@ export default function App() {
     saveMapping(mapping);
     const data = applyMappingToRows(pendingCsv.rows, mapping);
     setTransactions(applyCustomRules(data));
-    setTransactions(data);
     setPendingCsv(null);
   };
 
@@ -81,7 +81,7 @@ export default function App() {
     setLoading(true);
     try {
       const data = await parseCsvFile(`${import.meta.env.BASE_URL}sample-expenses.csv`, true);
-      setTransactions(data);
+      setTransactions(applyCustomRules(data));
     } catch (err) {
       console.error('Error al cargar datos de ejemplo:', err);
       alert('No se encontró sample-expenses.csv en la carpeta public.');
@@ -89,6 +89,7 @@ export default function App() {
       setLoading(false);
     }
   };
+
   const handleCategoryChange = (id, newCategory) => {
     setTransactions((prev) =>
       prev.map((t) => {
@@ -100,6 +101,7 @@ export default function App() {
       })
     );
   };
+
   const handleImportBackup = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -273,6 +275,7 @@ export default function App() {
               <Charts transactions={transactions} />
               <MonthlyEvolutionChart transactions={transactions} />
               <BudgetLimits transactions={transactions} />
+              <RecurringAndDuplicates transactions={transactions} />
               <TransactionList
                 transactions={transactions}
                 onCategoryChange={handleCategoryChange}
